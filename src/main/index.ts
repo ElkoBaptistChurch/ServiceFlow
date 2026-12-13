@@ -137,6 +137,18 @@ async function createWindow() {
     minWidth: 480,
     minHeight: 600,
     backgroundColor: THEME_BACKGROUND_COLOR[theme],
+    // A packaged build takes the taskbar/title-bar icon from the exe, which electron-builder
+    // stamps with build/icon.ico. Unpackaged (npm run dev) the exe is electron.exe, so point
+    // at the icon directly; nativeImage reads .ico only on Windows, hence the PNG elsewhere.
+    ...(app.isPackaged
+      ? {}
+      : {
+          icon: path.join(
+            app.getAppPath(),
+            'build',
+            process.platform === 'win32' ? 'icon.ico' : 'icon-src/icon-256.png'
+          ),
+        }),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       // Handed over synchronously so the renderer can set data-theme before React's first

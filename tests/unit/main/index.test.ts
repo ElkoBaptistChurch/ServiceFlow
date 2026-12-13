@@ -13,6 +13,8 @@ interface ElectronMock {
     on: ReturnType<typeof vi.fn>;
     whenReady: ReturnType<typeof vi.fn>;
     getPath: ReturnType<typeof vi.fn>;
+    getAppPath: ReturnType<typeof vi.fn>;
+    isPackaged: boolean;
   };
   BrowserWindow: ReturnType<typeof vi.fn>;
   dialog: { showErrorBox: ReturnType<typeof vi.fn> };
@@ -43,6 +45,8 @@ function mockElectron(lockAcquired: boolean): ElectronMock {
       on: vi.fn(),
       whenReady: vi.fn(() => Promise.resolve()),
       getPath: vi.fn(() => '/fake/userData'),
+      getAppPath: vi.fn(() => '/fake/app'),
+      isPackaged: false,
     },
     BrowserWindow: vi.fn(() => browserWindowInstance),
     dialog: { showErrorBox: vi.fn() },
@@ -215,6 +219,34 @@ describe('main/index.ts startup orchestration', () => {
 
     const constructorArgs = electron.BrowserWindow.mock.calls[0][0];
     expect(constructorArgs.backgroundColor).toBe('#faf7f2');
+  });
+
+  // Unpackaged, the process is electron.exe, so the window has to be handed the app icon;
+  // packaged, it must not be, so the exe's own icon (from build/icon.ico) is used.
+  it('gives the window the app icon from build/ only when running unpackaged', async () => {
+    const electron = mockElectron(true);
+    mockMainProcessModules({ theme: 'light' });
+
+    await import('../../../src/main/index');
+    await vi.waitFor(() => {
+      expect(electron.BrowserWindow).toHaveBeenCalled();
+    });
+
+    const icon: string = electron.BrowserWindow.mock.calls[0][0].icon;
+    expect(icon.replace(/\\/g, '/')).toMatch(/^\/fake\/app\/build\/icon(\.ico|-src\/icon-256\.png)$/);
+  });
+
+  it('leaves the window icon to the exe when packaged', async () => {
+    const electron = mockElectron(true);
+    electron.app.isPackaged = true;
+    mockMainProcessModules({ theme: 'light' });
+
+    await import('../../../src/main/index');
+    await vi.waitFor(() => {
+      expect(electron.BrowserWindow).toHaveBeenCalled();
+    });
+
+    expect(electron.BrowserWindow.mock.calls[0][0]).not.toHaveProperty('icon');
   });
 
   // I3: a throw anywhere on the startup path (corrupt DB, read-only userData, an ABI

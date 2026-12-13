@@ -128,6 +128,14 @@ button {
   letter-spacing: -0.01em;
   color: var(--ink);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-mark {
+  flex-shrink: 0;
+  display: block;
 }
 
 .nav-tabs {

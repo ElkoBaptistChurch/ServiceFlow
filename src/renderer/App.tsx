@@ -5,6 +5,7 @@ import ContentPane from './components/ContentPane';
 import LiveBanner from './components/LiveBanner';
 import SettingsScreen from './components/SettingsScreen';
 import LibraryScreen from './components/LibraryScreen';
+import AppMark from './components/AppMark';
 import type { Density, LiveState, StagedItem, Theme } from '../shared/types';
 import './styles/app.css';
 
@@ -233,7 +234,10 @@ export default function App() {
         </div>
       )}
       <header className="app-header">
-        <span className="app-header__logo">ServiceFlow</span>
+        <span className="app-header__logo">
+          <AppMark />
+          ServiceFlow
+        </span>
         <nav className="nav-tabs">
           <button
             className={`nav-tab ${view === 'operate' ? 'nav-tab--active' : ''}`}
