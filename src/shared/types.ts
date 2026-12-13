@@ -108,6 +108,14 @@ export interface OutputStyle {
   isActive: boolean;
 }
 
+/** Custom caption-box padding in output pixels; replaces the preset's own padding. */
+export interface OutputPadding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 export interface OutputPayload {
   contentType: ContentType | null;
   text: string | null;
@@ -116,6 +124,8 @@ export interface OutputPayload {
   templateKey: string | null;
   /** True when the operator has blanked the output. The page renders nothing. */
   hidden: boolean;
+  /** Operator's custom padding for this content type, or null to use the preset's. */
+  padding: OutputPadding | null;
 }
 
 export interface ImportError {

@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { IpcChannels } from '../shared/ipcChannels';
-import type { ContentType, Density, LiveState, StagedItemType, Theme } from '../shared/types';
+import type { ContentType, Density, LiveState, OutputPadding, StagedItemType, Theme } from '../shared/types';
 
 // The theme the main process read out of the database before this window was created.
 // Synchronous on purpose: an IPC round-trip resolves after the first paint, which is
@@ -57,6 +57,9 @@ contextBridge.exposeInMainWorld('api', {
   getOutputStyles: (contentType: ContentType) => ipcRenderer.invoke(IpcChannels.GetOutputStyles, contentType),
   setActiveStyle: (contentType: ContentType, styleId: number) =>
     ipcRenderer.invoke(IpcChannels.SetActiveStyle, contentType, styleId),
+  getOutputPadding: (contentType: ContentType) => ipcRenderer.invoke(IpcChannels.GetOutputPadding, contentType),
+  setOutputPadding: (contentType: ContentType, padding: OutputPadding | null) =>
+    ipcRenderer.invoke(IpcChannels.SetOutputPadding, contentType, padding),
   getServerUrls: () => ipcRenderer.invoke(IpcChannels.GetServerUrls),
   pickOpenlp: (kind: 'bible' | 'songs') => ipcRenderer.invoke(IpcChannels.PickOpenlp, kind),
   importOpenlpBibles: (filePaths: string[]) => ipcRenderer.invoke(IpcChannels.ImportOpenlpBibles, filePaths),

@@ -33,6 +33,8 @@ export const IpcChannels = {
   SetOutputHidden: 'live:set-hidden',
   GetOutputStyles: 'styles:get',
   SetActiveStyle: 'styles:set-active',
+  GetOutputPadding: 'styles:get-padding',
+  SetOutputPadding: 'styles:set-padding',
   GetServerUrls: 'server:get-urls',
   PickOpenlp: 'openlp:pick',
   ImportOpenlpBibles: 'openlp:import-bibles',

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { BibleTranslation, ContentType, Density, OutputStyle } from '../../shared/types';
 import StyleCard from './StyleCard';
 import StylePreviewModal from './StylePreviewModal';
+import OutputPaddingEditor from './OutputPaddingEditor';
 
 interface Props {
   /** Lets App re-render search/content against the newly chosen translation. */
@@ -94,6 +95,7 @@ export default function SettingsScreen({ onTranslationChange, density = 'compact
             />
           ))}
         </div>
+        <OutputPaddingEditor contentType={contentType} />
       </section>
     );
   }

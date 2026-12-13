@@ -5,6 +5,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import Database from 'better-sqlite3';
 import { getLiveState } from '../db/liveStateRepository';
 import { getActiveStyle } from '../db/outputStylesRepository';
+import { getOutputPadding } from '../db/settingsRepository';
 import { ContentType, OutputPayload } from '../../shared/types';
 
 const EMPTY_PAYLOAD: OutputPayload = {
@@ -14,6 +15,7 @@ const EMPTY_PAYLOAD: OutputPayload = {
   styleId: null,
   templateKey: null,
   hidden: false,
+  padding: null,
 };
 
 /**
@@ -46,6 +48,7 @@ export function buildOutputPayload(db: Database.Database): OutputPayload {
     styleId: style?.id ?? null,
     templateKey: style?.templateKey ?? null,
     hidden: live.hidden,
+    padding: getOutputPadding(db, contentType),
   };
 
   if (contentType === 'bible') {

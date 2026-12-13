@@ -13,14 +13,22 @@ let lastState = null;
 let resizeTimer = null;
 let reconnectAttempts = 0;
 
+// output.css's own .output-root vertical padding (32px top + 32px bottom). The fit budget
+// was tuned with it in place, so only padding beyond it changes the budget.
+const DEFAULT_VERTICAL_PADDING = 64;
+
 function heightBudget() {
   // Anchor the budget to the box's actual bottom offset (`bottom: 0` for the default
-  // presets, `bottom: 15%` for the centered ones) rather than a fixed share of the
+  // presets, `bottom: 6%` for the centered ones) rather than a fixed share of the
   // window, so the "top ~45% stays clear" invariant holds for every preset, not just the
-  // ones anchored flush to the bottom of the frame.
+  // ones anchored flush to the bottom of the frame. Extra vertical padding (the
+  // operator's custom padding) comes out of the budget, so it shrinks the text instead of
+  // pushing it up into the clear zone or clipping it.
+  const style = getComputedStyle(root);
+  const verticalPadding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
   const boxBottom = root.getBoundingClientRect().bottom;
   const topClearance = window.innerHeight * (1 - MAX_HEIGHT_RATIO);
-  return Math.max(Math.round(boxBottom - topClearance), 0);
+  return Math.max(Math.round(boxBottom - topClearance - (verticalPadding - DEFAULT_VERTICAL_PADDING)), 0);
 }
 
 function render(state) {

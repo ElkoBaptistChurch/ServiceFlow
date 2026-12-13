@@ -6,6 +6,7 @@ import { applySchema } from '../../src/main/db/schema';
 import { getStyles, seedDefaultOutputStyles, setActiveStyle } from '../../src/main/db/outputStylesRepository';
 import { addStagedItem } from '../../src/main/db/stagedItemsRepository';
 import { setLiveState, setOutputHidden } from '../../src/main/db/liveStateRepository';
+import { setOutputPadding } from '../../src/main/db/settingsRepository';
 import { createServer, buildOutputPayload, ServerHandle } from '../../src/main/server/server';
 
 let db: Database.Database;
@@ -158,6 +159,18 @@ describe('embedded server', () => {
     const payload = buildOutputPayload(db);
     expect(payload.hidden).toBe(true);
     expect(payload.templateKey).toBe(activeStyle.templateKey);
+  });
+
+  it('carries the custom padding for the live content type only', () => {
+    const stagedItem = addStagedItem(db, 'bible', 43, 3);
+    setLiveState(db, stagedItem.id, 1, null);
+    expect(buildOutputPayload(db).padding).toBeNull();
+
+    setOutputPadding(db, 'song', { top: 5, right: 5, bottom: 5, left: 5 });
+    expect(buildOutputPayload(db).padding).toBeNull();
+
+    setOutputPadding(db, 'bible', { top: 10, right: 60, bottom: 80, left: 60 });
+    expect(buildOutputPayload(db).padding).toEqual({ top: 10, right: 60, bottom: 80, left: 60 });
   });
 
   // Regression test for a crash where a busy port took down the whole process: the

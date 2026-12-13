@@ -22,6 +22,14 @@ describe('renderState', () => {
     expect(root.className).toContain('hidden');
   });
 
+  it('applies custom padding inline and clears it when padding is null', () => {
+    const base = { contentType: 'bible', text: 'x', reference: 'John 3:16', styleId: 1, templateKey: 'bible-centered', hidden: false };
+    renderState({ ...base, padding: { top: 10, right: 20, bottom: 30, left: 40 } }, root);
+    expect(root.style.padding).toBe('10px 20px 30px 40px');
+    renderState({ ...base, padding: null }, root);
+    expect(root.style.padding).toBe('');
+  });
+
   it('renders nothing when the operator has blanked the output', () => {
     renderState(
       {

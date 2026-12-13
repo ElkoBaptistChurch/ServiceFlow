@@ -153,14 +153,14 @@ describe('output.js (O-02/O-04/O-05/O-06/O-07/O-08/O-09: render orchestration)',
 
     // jsdom performs no real layout, so getBoundingClientRect/innerHeight need stubbing
     // to exercise the offset-aware height budget (O-09). Model the box's bottom edge the
-    // same way the real CSS does: flush to the frame for the default presets, 15% up for
+    // same way the real CSS does: flush to the frame for the default presets, 6% up for
     // the centered ones.
     Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true });
     Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
       configurable: true,
       value: function (this: HTMLElement) {
         const centered = /(?:bible|song)-centered/.test(this.className);
-        const bottom = centered ? window.innerHeight * 0.85 : window.innerHeight;
+        const bottom = centered ? window.innerHeight * 0.94 : window.innerHeight;
         return { bottom, top: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON() {} } as DOMRect;
       },
     });
@@ -269,7 +269,19 @@ describe('output.js (O-02/O-04/O-05/O-06/O-07/O-08/O-09: render orchestration)',
     expect((document.querySelector('.output-text') as HTMLElement).style.maxHeight).toBe('550px');
 
     pushLiveUpdate(socket, { ...baseVerse, templateKey: 'bible-centered' });
-    // bottom: 15% -> box bottom at 850, same top clearance -> a tighter 400px budget.
-    expect((document.querySelector('.output-text') as HTMLElement).style.maxHeight).toBe('400px');
+    // bottom: 6% -> box bottom at 940, same top clearance -> a tighter 490px budget.
+    expect((document.querySelector('.output-text') as HTMLElement).style.maxHeight).toBe('490px');
+  });
+
+  it('takes custom vertical padding beyond the default out of the budget', async () => {
+    const socket = await loadOutputJs();
+
+    // Default 32 + 32 vertical padding -> unchanged 550px budget.
+    pushLiveUpdate(socket, { ...baseVerse, templateKey: 'bible-classic', padding: { top: 32, right: 48, bottom: 32, left: 48 } });
+    expect((document.querySelector('.output-text') as HTMLElement).style.maxHeight).toBe('550px');
+
+    // 32 + 100 is 68px more than the default -> 482px.
+    pushLiveUpdate(socket, { ...baseVerse, templateKey: 'bible-classic', padding: { top: 32, right: 48, bottom: 100, left: 48 } });
+    expect((document.querySelector('.output-text') as HTMLElement).style.maxHeight).toBe('482px');
   });
 });

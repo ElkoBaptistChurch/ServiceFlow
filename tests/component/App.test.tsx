@@ -19,6 +19,8 @@ beforeEach(() => {
     onLiveStateChanged: vi.fn().mockReturnValue(() => {}),
     getServerUrls: vi.fn().mockResolvedValue({ local: 'http://localhost:4180/output', lan: null }),
     getOutputStyles: vi.fn().mockResolvedValue([]),
+    getOutputPadding: vi.fn().mockResolvedValue(null),
+    setOutputPadding: vi.fn().mockResolvedValue(null),
     listTranslations: vi.fn().mockResolvedValue([
       { code: 'KJV', name: 'King James Version', source: 'bundled', licenseNote: null, bookCount: 66, verseCount: 31102 },
     ]),

@@ -1374,6 +1374,80 @@ button {
   text-align: center;
 }
 
+.style-preview__stage.bible-centered .style-preview__text,
+.style-preview__stage.song-centered .style-preview__text {
+  line-height: 1.15;
+}
+
+/* ---------- Style section: Advanced (custom padding) ---------- */
+
+.style-advanced {
+  margin-top: 12px;
+}
+
+.style-advanced__toggle {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.style-advanced__toggle:hover,
+.style-advanced__toggle[aria-expanded='true'] {
+  color: var(--ink);
+}
+
+.style-advanced__body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.style-advanced__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.style-advanced__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.style-advanced__field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.style-advanced__field > span:first-child {
+  min-width: 44px;
+}
+
+.style-advanced__input {
+  width: 72px;
+}
+
+.style-advanced__input:disabled {
+  opacity: 0.5;
+}
+
+.style-advanced__unit {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
 /* ---------- Style preview modal ---------- */
 
 .style-preview-modal__backdrop {

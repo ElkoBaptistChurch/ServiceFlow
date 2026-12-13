@@ -13,11 +13,20 @@ export function renderState(state, rootEl) {
     return;
   }
   rootEl.className = `output-root visible ${state.templateKey ?? ''}`;
+  // Operator's custom padding (Settings → Advanced) overrides the preset's; clearing the
+  // inline value hands control back to output.css.
+  rootEl.style.padding = paddingCss(state.padding);
   rootEl.innerHTML = `
     <div class="output-text">${escapeHtml(state.text ?? '')}</div>
     <div class="output-truncated" hidden>Text truncated</div>
     <div class="output-reference">${escapeHtml(state.reference ?? '')}</div>
   `;
+}
+
+export function paddingCss(padding) {
+  if (!padding) return '';
+  const side = (v) => `${Math.max(Number(v) || 0, 0)}px`;
+  return `${side(padding.top)} ${side(padding.right)} ${side(padding.bottom)} ${side(padding.left)}`;
 }
 
 // The fade-out is only visible if content stays on screen while opacity animates: flip

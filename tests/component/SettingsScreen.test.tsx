@@ -12,6 +12,8 @@ beforeEach(() => {
       ])
     ),
     setActiveStyle: vi.fn().mockResolvedValue(undefined),
+    getOutputPadding: vi.fn().mockResolvedValue(null),
+    setOutputPadding: vi.fn().mockImplementation((_ct: string, p: unknown) => Promise.resolve(p)),
     listTranslations: vi.fn().mockResolvedValue(TRANSLATIONS),
     getActiveTranslation: vi.fn().mockResolvedValue('KJV'),
     setActiveTranslation: vi.fn().mockResolvedValue(undefined),
@@ -136,5 +138,28 @@ describe('SettingsScreen', () => {
 
     fireEvent.click(spacious);
     expect(onDensityChange).toHaveBeenCalledWith('spacious');
+  });
+
+  it('hides custom padding behind an Advanced toggle and saves it per content type', async () => {
+    render(<SettingsScreen onTranslationChange={vi.fn()} />);
+    const toggles = await screen.findAllByRole('button', { name: /advanced/i });
+    expect(toggles).toHaveLength(2);
+    expect(screen.queryByLabelText('Bible padding bottom')).not.toBeInTheDocument();
+
+    fireEvent.click(toggles[0]);
+    const bottom = await screen.findByLabelText('Bible padding bottom');
+    expect(bottom).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /custom padding/i }));
+    await waitFor(() =>
+      expect(window.api.setOutputPadding).toHaveBeenCalledWith('bible', { top: 32, right: 48, bottom: 32, left: 48 })
+    );
+    await waitFor(() => expect(bottom).not.toBeDisabled());
+
+    fireEvent.change(bottom, { target: { value: '90' } });
+    fireEvent.blur(bottom);
+    await waitFor(() =>
+      expect(window.api.setOutputPadding).toHaveBeenLastCalledWith('bible', { top: 32, right: 48, bottom: 90, left: 48 })
+    );
   });
 });

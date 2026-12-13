@@ -1,4 +1,4 @@
-import type { BibleBook, BibleSearchResult, BibleTranslation, ContentType, ImportResult, LiveState, OutputStyle, Song, SongBlock, SongSearchResult, StagedItem, StagedItemType, ImportSummary, BibleVerse, Density, Theme } from '../shared/types';
+import type { BibleBook, BibleSearchResult, BibleTranslation, ContentType, ImportResult, LiveState, OutputPadding, OutputStyle, Song, SongBlock, SongSearchResult, StagedItem, StagedItemType, ImportSummary, BibleVerse, Density, Theme } from '../shared/types';
 
 export interface ServiceFlowApi {
   listTranslations(): Promise<BibleTranslation[]>;
@@ -40,6 +40,8 @@ export interface ServiceFlowApi {
   setOutputHidden(hidden: boolean): Promise<LiveState>;
   getOutputStyles(contentType: ContentType): Promise<OutputStyle[]>;
   setActiveStyle(contentType: ContentType, styleId: number): Promise<void>;
+  getOutputPadding(contentType: ContentType): Promise<OutputPadding | null>;
+  setOutputPadding(contentType: ContentType, padding: OutputPadding | null): Promise<OutputPadding | null>;
   getServerUrls(): Promise<{ local: string; lan: string | null }>;
   /** Opens a file dialog in OpenLP's own data folder. Bibles allow several files; songs one. */
   pickOpenlp(kind: 'bible' | 'songs'): Promise<string[]>;

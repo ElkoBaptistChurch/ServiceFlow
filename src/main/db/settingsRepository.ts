@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import { Density, Theme } from '../../shared/types';
+import { ContentType, Density, OutputPadding, Theme } from '../../shared/types';
 
 export function getSetting(db: Database.Database, key: string): string | null {
   const row = db.prepare(`SELECT value FROM app_settings WHERE key = ?`).get(key) as { value: string } | undefined;
@@ -50,4 +50,58 @@ export const SETTING_DENSITY = 'density';
 export function getDensity(db: Database.Database): Density {
   const stored = getSetting(db, SETTING_DENSITY);
   return stored === 'compact' || stored === 'spacious' ? stored : 'compact';
+}
+
+/** Largest padding (px) accepted on any side -- a typo can't push the caption off-frame. */
+export const MAX_OUTPUT_PADDING = 600;
+
+export function outputPaddingKey(contentType: ContentType): string {
+  return `outputPadding.${contentType}`;
+}
+
+function clampPadding(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return Math.min(Math.max(Math.round(value), 0), MAX_OUTPUT_PADDING);
+}
+
+/** Validates and clamps a padding value; null if any side is missing or not a number. */
+export function normalizeOutputPadding(value: unknown): OutputPadding | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Record<string, unknown>;
+  const top = clampPadding(v.top);
+  const right = clampPadding(v.right);
+  const bottom = clampPadding(v.bottom);
+  const left = clampPadding(v.left);
+  if (top === null || right === null || bottom === null || left === null) return null;
+  return { top, right, bottom, left };
+}
+
+/**
+ * The operator's custom padding for one content type, or null when unset (or stored
+ * corrupt) so the output falls back to the active preset's own padding.
+ */
+export function getOutputPadding(db: Database.Database, contentType: ContentType): OutputPadding | null {
+  const stored = getSetting(db, outputPaddingKey(contentType));
+  if (!stored) return null;
+  try {
+    return normalizeOutputPadding(JSON.parse(stored));
+  } catch {
+    return null;
+  }
+}
+
+/** Persists custom padding, or clears it (back to the preset's) when given null. */
+export function setOutputPadding(
+  db: Database.Database,
+  contentType: ContentType,
+  padding: OutputPadding | null
+): OutputPadding | null {
+  const normalized = padding === null ? null : normalizeOutputPadding(padding);
+  if (padding !== null && normalized === null) throw new Error('invalid output padding');
+  if (normalized === null) {
+    db.prepare(`DELETE FROM app_settings WHERE key = ?`).run(outputPaddingKey(contentType));
+  } else {
+    setSetting(db, outputPaddingKey(contentType), JSON.stringify(normalized));
+  }
+  return normalized;
 }

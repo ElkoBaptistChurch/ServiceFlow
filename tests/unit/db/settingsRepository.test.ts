@@ -10,6 +10,9 @@ import {
   SETTING_THEME,
   getDensity,
   SETTING_DENSITY,
+  getOutputPadding,
+  setOutputPadding,
+  outputPaddingKey,
 } from '../../../src/main/db/settingsRepository';
 
 let db: Database.Database;
@@ -100,6 +103,38 @@ describe('settingsRepository', () => {
     it('defaults to compact when the stored value is not recognised', () => {
       setSetting(db, SETTING_DENSITY, 'cozy');
       expect(getDensity(db)).toBe('compact');
+    });
+  });
+
+  describe('output padding', () => {
+    it('is null (use the preset) until the operator sets it', () => {
+      expect(getOutputPadding(db, 'bible')).toBeNull();
+    });
+
+    it('stores padding per content type', () => {
+      setOutputPadding(db, 'bible', { top: 10, right: 20, bottom: 30, left: 40 });
+      expect(getOutputPadding(db, 'bible')).toEqual({ top: 10, right: 20, bottom: 30, left: 40 });
+      expect(getOutputPadding(db, 'song')).toBeNull();
+    });
+
+    it('clamps and rounds out-of-range values', () => {
+      const saved = setOutputPadding(db, 'song', { top: -5, right: 12.6, bottom: 99999, left: 0 });
+      expect(saved).toEqual({ top: 0, right: 13, bottom: 600, left: 0 });
+    });
+
+    it('clears back to the preset when given null', () => {
+      setOutputPadding(db, 'bible', { top: 1, right: 1, bottom: 1, left: 1 });
+      setOutputPadding(db, 'bible', null);
+      expect(getOutputPadding(db, 'bible')).toBeNull();
+    });
+
+    it('rejects a malformed padding object', () => {
+      expect(() => setOutputPadding(db, 'bible', { top: 1 } as any)).toThrow();
+    });
+
+    it('treats a corrupt stored value as unset', () => {
+      setSetting(db, outputPaddingKey('bible'), '{not json');
+      expect(getOutputPadding(db, 'bible')).toBeNull();
     });
   });
 });

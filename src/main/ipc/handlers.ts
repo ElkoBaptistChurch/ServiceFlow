@@ -15,7 +15,7 @@ import { importOpenlpBible } from '../import/openlp/bible';
 import { detectOpenlpFile, OpenlpFileKind } from '../import/openlp/detect';
 import { seedBundledBibles } from '../content/bundledBibles';
 import { ServerHandle } from '../server/server';
-import { ContentType, Density, ImportResult, ImportSummary, LiveState, StagedItemType, Theme } from '../../shared/types';
+import { ContentType, Density, ImportResult, ImportSummary, LiveState, OutputPadding, StagedItemType, Theme } from '../../shared/types';
 
 /** Single funnel for every live-state change: persist, push to OBS, push to the UI. */
 function publishLiveState(
@@ -86,6 +86,19 @@ export function handleSetActiveStyle(
 ): void {
   stylesRepo.setActiveStyle(db, contentType, styleId);
   publishLiveState(server, mainWindow, liveRepo.getLiveState(db));
+}
+
+/** Custom padding changes what OBS draws, so it goes through the same broadcast funnel. */
+export function handleSetOutputPadding(
+  db: Database.Database,
+  server: ServerHandle,
+  mainWindow: BrowserWindow,
+  contentType: ContentType,
+  padding: OutputPadding | null
+): OutputPadding | null {
+  const saved = settingsRepo.setOutputPadding(db, contentType, padding);
+  publishLiveState(server, mainWindow, liveRepo.getLiveState(db));
+  return saved;
 }
 
 export function handleSetOutputHidden(
@@ -380,6 +393,12 @@ export function registerIpcHandlers(
   ipcMain.handle(IpcChannels.GetOutputStyles, (_e, contentType: ContentType) => stylesRepo.getStyles(db, contentType));
   ipcMain.handle(IpcChannels.SetActiveStyle, (_e, contentType: ContentType, styleId: number) =>
     handleSetActiveStyle(db, server, mainWindow, contentType, styleId)
+  );
+  ipcMain.handle(IpcChannels.GetOutputPadding, (_e, contentType: ContentType) =>
+    settingsRepo.getOutputPadding(db, contentType)
+  );
+  ipcMain.handle(IpcChannels.SetOutputPadding, (_e, contentType: ContentType, padding: OutputPadding | null) =>
+    handleSetOutputPadding(db, server, mainWindow, contentType, padding)
   );
   ipcMain.handle(IpcChannels.GetServerUrls, () => getServerUrls(port));
   ipcMain.handle(IpcChannels.PickOpenlp, async (_e, kind: OpenlpImportKind) => {
